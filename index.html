@@ -1251,7 +1251,7 @@ function cinemanaDescriptionRequest(nb){
 }
 function loadCinemanaDescription(it){
  var nb=String(it&&it.cinemanaNb||''),target=it&&it.id,node=$('#detail-description');
- if(!/^\\d{1,12}$/.test(nb)){
+ if(!/^\d{1,12}$/.test(nb)){
   if(node&&dState.id===target)node.textContent=S.lang==='ar'?'لا يوجد رقم هذا العنوان في بيانات سينمانا لجلب وصفه.':'No Cinemana ID is linked to this title.';
   return;
  }
@@ -1268,7 +1268,7 @@ function loadCinemanaDescription(it){
   if(dState.id===target){
    var current=$('#detail-description');
    var existing=String(it.d[L()]||'').trim();
-   var isSynopsis=existing.length>100&&!/^.{0,100}\\(20\\d{2}\\)/.test(existing);
+   var isSynopsis=existing.length>100&&!/^.{0,100}\\(20\d{2}\\)/.test(existing);
    if(current)current.textContent=isSynopsis?existing:(S.lang==='ar'?'سينمانا لم تُرجع وصفاً لهذا العنوان من مصادرها حالياً.':'Cinemana did not return a description for this title from its sources.');
   }
  });
