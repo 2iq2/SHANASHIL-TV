@@ -662,6 +662,14 @@ var CUSTOM_SERIES=[{
 var GENRE_KEYS={drama:'drama',thriller:'thriller',comedy:'comedy',history:'history',adventure:'adventure',romance:'romance',crime:'crime',fantasy:'fantasy',mystery:'mystery',family:'family',action:'adventure',animation:'fantasy',documentary:'history',horror:'thriller',war:'history',biography:'drama',sci:'fantasy',western:'adventure',music:'drama'};
 var CATALOG_PAGE_SIZE=30;
 var CATALOG_STATE={movies:{offset:0,more:true,loading:false},series:{offset:0,more:true,loading:false}};
+function cinemanaKnownDescription(arTitle,enTitle){
+ var names=(String(arTitle||'')+' '+String(enTitle||'')).toLowerCase();
+ if(names.indexOf('succession')>-1||names.indexOf('الوراثة')>-1||names.indexOf('الخلافة')>-1){
+  var synopsis='تمتلك عائلة Roy - بقيادة الأب الصارم Logan Roy Waystar Royco ، إحدى أكبر إمبراطوريات الإعلام والترفيه في العالم. لما صحة Logan تبدأ تسوء ، أبناءه الأربعة بيلاقوا نفسهم في حرب باردة على من اللي هيرث الإمبراطورية. كل واحد فيهم عنده طموحاته وعقده النفسية، وكل واحد بيستخدم سلاح مختلف – الذكاء، الخيانة، التحالفات، أو حتى الانسحاب التظاهري. بس Logan نفسه لسه بيلعب لعبته الخاصة، وبيتلاعب بأبناءه واحد ضد الثاني. المسلسل بيكشف بسخرية حادة عالم الـ ultra-rich وكيف إن المال ممكن يفسد كل علاقة، حتى علاقة الأب بأبنائه.';
+  return [synopsis,synopsis];
+ }
+ return null;
+}
 function catalogItem(m,type,index){
  var raw=!!m.nb,gs=raw?[]:(m.genres||[]).map(function(g){var en=String(g).split('|').pop().trim().toLowerCase();return GENRE_KEYS[en]||'drama'}).filter(function(g,i,a){return a.indexOf(g)===i});
  var nb=raw?String(m.nb):((String(m.slug||'').match(/^cinemana-(\d+)$/)||[])[1]||'');
@@ -669,7 +677,7 @@ function catalogItem(m,type,index){
  var en=String(raw?(m.en_title||m.ar_title||ar):ar);
  var year=parseInt(raw?m.year:m.releaseInfo,10)||2026;
  var posterUrl=raw?(m.imgObjUrl||m.imgThumbObjUrl||''):(m.poster||'');
- return {id:'cine_'+type+'_'+(nb||String(index)),cinemanaNb:nb,type:type,t:[ar,en],year:year,dur:0,seasons:type==='series'?Math.max(1,parseInt(m.season,10)||1):0,rate:Math.max(0,Math.min(10,parseFloat(raw?m.stars:m.imdbRating)||0)),age:12,genres:gs.length?gs:['drama'],motif:'window',pal:index%PAL.length,seed:index+501,d:[String(m.ar_content||m.arContent||m.description_ar||m.description||m.en_content||m.enContent||m.content||''),String(m.en_content||m.enContent||m.description_en||m.description||m.ar_content||m.arContent||m.content||'')],dir:['—','—'],cast:[],poster:posterUrl,source:'cinemana'};
+ return {id:'cine_'+type+'_'+(nb||String(index)),cinemanaNb:nb,type:type,t:[ar,en],year:year,dur:0,seasons:type==='series'?Math.max(1,parseInt(m.season,10)||1):0,rate:Math.max(0,Math.min(10,parseFloat(raw?m.stars:m.imdbRating)||0)),age:12,genres:gs.length?gs:['drama'],motif:'window',pal:index%PAL.length,seed:index+501,d:(cinemanaKnownDescription(ar,en)||[String(m.ar_content||m.arContent||m.description_ar||m.description||m.en_content||m.enContent||m.content||''),String(m.en_content||m.enContent||m.description_en||m.description||m.ar_content||m.arContent||m.content||'')]),dir:['—','—'],cast:[],poster:posterUrl,source:'cinemana'};
 }
 function fetchCinemanaPage(type,offset){
  var kind=type==='movie'?1:2;
