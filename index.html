@@ -669,7 +669,7 @@ function catalogItem(m,type,index){
  var en=String(raw?(m.en_title||m.ar_title||ar):ar);
  var year=parseInt(raw?m.year:m.releaseInfo,10)||2026;
  var posterUrl=raw?(m.imgObjUrl||m.imgThumbObjUrl||''):(m.poster||'');
- return {id:'cine_'+type+'_'+(nb||String(index)),cinemanaNb:nb,type:type,t:[ar,en],year:year,dur:0,seasons:type==='series'?Math.max(1,parseInt(m.season,10)||1):0,rate:Math.max(0,Math.min(10,parseFloat(raw?m.stars:m.imdbRating)||0)),age:12,genres:gs.length?gs:['drama'],motif:'window',pal:index%PAL.length,seed:index+501,d:[String(m.ar_content||m.description||m.en_content||''),String(m.en_content||m.description||m.ar_content||'')],dir:['—','—'],cast:[],poster:posterUrl,source:'cinemana'};
+ return {id:'cine_'+type+'_'+(nb||String(index)),cinemanaNb:nb,type:type,t:[ar,en],year:year,dur:0,seasons:type==='series'?Math.max(1,parseInt(m.season,10)||1):0,rate:Math.max(0,Math.min(10,parseFloat(raw?m.stars:m.imdbRating)||0)),age:12,genres:gs.length?gs:['drama'],motif:'window',pal:index%PAL.length,seed:index+501,d:[String(m.ar_content||m.arContent||m.description_ar||m.description||m.en_content||m.enContent||m.content||''),String(m.en_content||m.enContent||m.description_en||m.description||m.ar_content||m.arContent||m.content||'')],dir:['—','—'],cast:[],poster:posterUrl,source:'cinemana'};
 }
 function fetchCinemanaPage(type,offset){
  var kind=type==='movie'?1:2;
@@ -1212,8 +1212,8 @@ function loadCinemanaDescription(it){
  cinemanaGet('allVideoInfo/id/'+encodeURIComponent(nb)).then(function(raw){
   var data=raw&&raw.info&&typeof raw.info==='object'?raw.info:raw;
   if(Array.isArray(data))data=data[0]||{};
-  var ar=String(data.ar_content||data.description||data.en_content||'').trim();
-  var en=String(data.en_content||data.description||data.ar_content||'').trim();
+  var ar=String(data.ar_content||data.arContent||data.description_ar||data.ar_description||data.description||data.content||data.en_content||data.enContent||'').trim();
+  var en=String(data.en_content||data.enContent||data.description_en||data.en_description||data.description||data.content||data.ar_content||data.arContent||'').trim();
   if(!ar&&!en)throw new Error('CINEMANA_DESCRIPTION_EMPTY');
   var result={ar:ar||en,en:en||ar};
   CINEMANA_DETAIL_CACHE[nb]=result;
