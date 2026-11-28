@@ -1227,28 +1227,27 @@ function cinemanaDescriptionObject(raw){
  return {ar:ar||en,en:en||ar};
 }
 function cinemanaDescriptionRequest(nb){
- var bases=(Array.isArray(CINEMANA_API_FALLBACKS)&&CINEMANA_API_FALLBACKS.length?CINEMANA_API_FALLBACKS:[CINEMANA_API]).filter(function(x,i,a){return x&&a.indexOf(x)===i});
- var lastError=null;
- function tryBase(index){
-  if(index>=bases.length)return Promise.reject(lastError||new Error('CINEMANA_DESCRIPTION_EMPTY'));
-  var controller=typeof AbortController!=='undefined'?new AbortController():null;
-  var timer=setTimeout(function(){if(controller)controller.abort()},8500);
-  var options={method:'GET',headers:{Accept:'application/json'}};
-  if(controller)options.signal=controller.signal;
-  return fetch(bases[index]+'allVideoInfo/id/'+encodeURIComponent(nb),options).then(function(r){
-   if(!r.ok)throw new Error('CINEMANA_HTTP_'+r.status);
-   return r.json();
-  }).then(function(raw){
-   var result=cinemanaDescriptionObject(raw);
-   if(!result.ar&&!result.en)throw new Error('CINEMANA_DESCRIPTION_EMPTY');
-   CINEMANA_API=bases[index];
-   return result;
-  }).catch(function(err){
-   lastError=err&&err.name==='AbortError'?new Error('CINEMANA_DESCRIPTION_TIMEOUT'):err;
-   return tryBase(index+1);
-  }).then(function(result){clearTimeout(timer);return result},function(err){clearTimeout(timer);throw err});
+ var url='https://oxljuseesglhdotolzcc.supabase.co/functions/v1/cinemana-streams?mode=description&id='+encodeURIComponent(nb);
+ var controller=typeof AbortController!=='undefined'?new AbortController():null;
+ var timer=setTimeout(function(){if(controller)controller.abort()},20000);
+ var headers={Accept:'application/json'};
+ if(typeof SHANASHIL_SUPABASE_KEY!=='undefined'&&SHANASHIL_SUPABASE_KEY){
+  headers.apikey=SHANASHIL_SUPABASE_KEY;
+  headers.Authorization='Bearer '+SHANASHIL_SUPABASE_KEY;
  }
- return tryBase(0);
+ var options={method:'GET',headers:headers};
+ if(controller)options.signal=controller.signal;
+ return fetch(url,options).then(function(r){
+  if(!r.ok)throw new Error('CINEMANA_PROXY_HTTP_'+r.status);
+  return r.json();
+ }).then(function(raw){
+  var result=cinemanaDescriptionObject(raw);
+  if(!result.ar&&!result.en)throw new Error('CINEMANA_DESCRIPTION_EMPTY');
+  return result;
+ }).catch(function(err){
+  if(err&&err.name==='AbortError')throw new Error('CINEMANA_DESCRIPTION_TIMEOUT');
+  throw err;
+ }).then(function(result){clearTimeout(timer);return result},function(err){clearTimeout(timer);throw err});
 }
 function loadCinemanaDescription(it){
  var nb=String(it&&it.cinemanaNb||''),target=it&&it.id,node=$('#detail-description');
