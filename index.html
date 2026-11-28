@@ -675,8 +675,8 @@ function catalogItem(m,type,index){
 }
 function fetchCinemanaPage(type,offset){
  var kind=type==='movie'?1:2;
- var url=CINEMANA_API+'videosByCategory?level=0&offset='+encodeURIComponent(offset)+'&videoKind='+kind+'&orderby=desc';
- return fetch(url,{method:'GET',headers:{Accept:'application/json'}}).then(function(r){if(!r.ok)throw new Error('CINEMANA_CATALOG_HTTP_'+r.status);return r.json()}).then(function(data){
+ var path='videosByCategory?level=0&offset='+encodeURIComponent(offset)+'&videoKind='+kind+'&orderby=desc';
+ return cinemanaGet(path).then(function(data){
   var info=Array.isArray(data&&data.info)?data.info:[];
   var next=Number(data&&data.offset);
   if(!Number.isFinite(next)||next<=offset)next=offset+info.length;
@@ -1233,12 +1233,34 @@ function loadCinemanaDescription(it){
  });
 }
 function loadSeriesEpisodes(it){var target=dState.id;cinemanaRequest({mode:'episodes',nb:it.cinemanaNb,type:'series'}).then(function(data){if(dState.id!==target)return;dState.episodes=data.episodes||[];if(!dState.episodes.some(function(x){return x.season===dState.season})&&dState.episodes.length){dState.season=Math.min.apply(null,dState.episodes.map(function(x){return x.season}))}var seasons=$('#seasons'),eps=$('#eps');if(seasons)seasons.innerHTML=seasonChips(it);if(eps)eps.innerHTML=epsHTML(it)}).catch(function(){var eps=$('#eps');if(eps)eps.innerHTML='<div class="empty">تعذر تحميل قائمة الحلقات من المصدر.</div>'})}
-var CINEMANA_API='https://cinemana.shabakaty.com/api/android/';
+var CINEMANA_API='https://cinemana.shabakaty.cc/api/android/';
+var CINEMANA_API_FALLBACKS=[CINEMANA_API,'https://cinemana.shabakaty.com/api/android/'];
 function cinemanaGet(path){
- return fetch(CINEMANA_API+path,{method:'GET',headers:{Accept:'application/json'}}).then(function(r){
-  if(!r.ok)throw new Error('CINEMANA_HTTP_'+r.status);
-  return r.json();
- });
+ var attempt=0,lastError=null;
+ function requestNext(){
+  if(attempt>=CINEMANA_API_FALLBACKS.length)return Promise.reject(lastError||new Error('CINEMANA_API_UNAVAILABLE'));
+  var base=CINEMANA_API_FALLBACKS[attempt++],controller=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=setTimeout(function(){if(controller)controller.abort()},12000);
+  var options={method:'GET',headers:{Accept:'application/json'}};
+  if(controller)options.signal=controller.signal;
+  return fetch(base+path,options).then(function(r){
+   if(!r.ok)throw new Error('CINEMANA_HTTP_'+r.status);
+   return r.json();
+  }).then(function(data){CINEMANA_API=base;return data}).catch(function(err){
+   lastError=err&&err.name==='AbortError'?new Error('CINEMANA_API_TIMEOUT'):err;
+   return requestNext();
+  }).then(function(data){clearTimeout(timer);return data},function(err){clearTimeout(timer);throw err});
+ }
+ return requestNext();
+}
+function cinemanaContainer(item){
+ var c=String(item&&item.container||item&&item.format||'').toLowerCase();
+ var u=String(item&&item.videoUrl||'').toLowerCase().split('?')[0];
+ if(c.indexOf('m3u8')>-1||/\\.m3u8$/.test(u))return 'm3u8';
+ if(c.indexOf('mpd')>-1||c.indexOf('dash')>-1||/\\.mpd$/.test(u))return 'mpd';
+ if(c.indexOf('flv')>-1||/\\.flv$/.test(u))return 'flv';
+ if(c==='ts'||c.indexOf('mpegts')>-1||/\\.ts$/.test(u))return 'ts';
+ return 'mp4';
 }
 function cinemanaSafeMedia(url){
  return typeof url==='string'&&/^https:\/\/([a-z0-9-]+\.)*shabakaty\.(com|cc)\//i.test(url);
@@ -1287,7 +1309,7 @@ function cinemanaRequest(payload){
  }).then(function(results){
   var videos=results[0],subs=results[1];
   var streams=(Array.isArray(videos)?videos:[]).filter(function(x){return cinemanaSafeMedia(x&&x.videoUrl)}).map(function(x){
-   return {url:x.videoUrl,quality:String(x.resolution||'Auto'),container:String(x.container||'mp4')};
+   return {url:x.videoUrl,quality:String(x.resolution||x.name||'Auto'),container:cinemanaContainer(x)};
   }).sort(function(a,b){return (parseInt(b.quality,10)||0)-(parseInt(a.quality,10)||0)});
   var translations=Array.isArray(subs&&subs.translations)?subs.translations:[];
   var subtitles=translations.filter(function(x){return cinemanaSafeMedia(x&&x.file)&&/^(vtt|srt)$/i.test(String(x.extention||''))}).map(function(x){
