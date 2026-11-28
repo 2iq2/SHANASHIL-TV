@@ -859,7 +859,7 @@ function renderHome(){
   if(cont.length)h+=rowHTML(t('rowCont'),cont.map(function(id){return card(BY[id],{p:S.prog[id]})}).join(''));
   h+=rowHTML(t('rowTop'),byRate.slice(0,10).map(function(i,n){return '<div class="rank-it"><span class="rank" aria-hidden="true">'+(n+1)+'</span>'+card(i)+'</div>'}).join(''));
   h+=rowHTML(t('rowNew'),all.slice().sort(function(a,b){return b.year-a.year||b.rate-a.rate}).slice(0,12).map(function(i){return card(i)}).join(''));
-  h+='<section class="sec"><div class="wrap"><div class="heritage"><div class="her-t"><div class="eyebrow">'+t('herEye')+'</div><h2>'+t('herT')+'</h2><p>'+t('herP')+'</p></div><ul class="her-f">'+[1,2,3,4].map(function(n){return '<li><b>'+t('hf'+n+'n')+'</b><span>'+t('hf'+n+'d')+'</span></li>'}).join('')+'</ul><div class="her-src">'+t('herSrc')+'</div></div></div></section>';
+
   h+=rowHTML(t('rowAir'),CH.filter(function(c){return c.cat==='docs'}).slice(0,8).concat(CH.filter(function(c){return c.cat!=='docs'}).slice(0,6)).map(chCard).join(''));
   h+=rowHTML(t('rowSeries'),all.filter(function(i){return i.type==='series'}).map(function(i){return card(i)}).join(''));
   var moods=['drama','history','adventure','romance','thriller','comedy'],mm=['houses','dhow','palms','window','port','lantern'];
