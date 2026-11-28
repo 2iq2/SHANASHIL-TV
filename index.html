@@ -672,7 +672,7 @@ function cinemanaKnownDescription(arTitle,enTitle){
 }
 function catalogItem(m,type,index){
  var raw=!!m.nb,gs=raw?[]:(m.genres||[]).map(function(g){var en=String(g).split('|').pop().trim().toLowerCase();return GENRE_KEYS[en]||'drama'}).filter(function(g,i,a){return a.indexOf(g)===i});
- var nb=raw?String(m.nb):((String(m.slug||'').match(/^cinemana-(\d+)$/)||[])[1]||'');
+ var nb=raw?(/^\d{1,12}$/.test(String(m.nb||''))?String(m.nb):''):((String(m.slug||'').match(/^cinemana-(\d+)$/)||[])[1]||'');
  var ar=String(raw?(m.ar_title||m.en_title||'Untitled'):(m.name||'Untitled'));
  var en=String(raw?(m.en_title||m.ar_title||ar):ar);
  var year=parseInt(raw?m.year:m.releaseInfo,10)||2026;
@@ -1398,7 +1398,7 @@ function searchCinemana(q,seq){
  })).then(function(groups){
   if(seq!==searchSeq||!$('#q')||$('#q').value.trim().toLowerCase()!==q)return;
   var found=[];
-  groups.forEach(function(group){group.items.forEach(function(raw){if(String(raw.kind)===(group.type==='movie'?'1':'2')&&raw.nb)found.push(catalogItem(raw,group.type,ITEMS.length+found.length))})});
+  groups.forEach(function(group){group.items.forEach(function(raw){if(String(raw.kind)===(group.type==='movie'?'1':'2')&&/^\d{1,12}$/.test(String(raw.nb||'')))found.push(catalogItem(raw,group.type,ITEMS.length+found.length))})});
   var seen={};ITEMS.forEach(function(it){if(it.cinemanaNb)seen[it.type+':'+it.cinemanaNb]=true});
   found.forEach(function(it){var k=it.type+':'+it.cinemanaNb;if(!seen[k]){ITEMS.push(it);BY[it.id]=it;seen[k]=true}});
   renderSearchResults(q);
