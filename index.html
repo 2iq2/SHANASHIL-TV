@@ -976,7 +976,7 @@ async function loadSharedBeinChannels(){
  if(!CH.length&&failures.length)throw failures[0];
 }
 async function publishSharedBeinChannels(rows,key){
- var res=await fetch(SHANASHIL_SUPABASE_URL+'/rest/v1/rpc/publish_shared_tv_channels',{method:'POST',headers:{apikey:SHANASHIL_SUPABASE_KEY,Authorization:'Bearer '+SHANASHIL_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_admin_key:key,p_channels:rows})});
+ var res=await fetch(SHANASHIL_SUPABASE_URL+'/functions/v1/publish-shared-tv-channels',{method:'POST',headers:{apikey:SHANASHIL_SUPABASE_KEY,Authorization:'Bearer '+SHANASHIL_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_admin_key:key,p_channels:rows})});
  var data=await res.json().catch(function(){return {}});
  if(!res.ok)throw new Error(data.message||data.details||'تعذر نشر القنوات ('+res.status+')');
  return data;
