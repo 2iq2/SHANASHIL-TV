@@ -1215,13 +1215,10 @@ function cinemanaDescriptionText(value){
 function cinemanaDescriptionObject(raw){
  var candidates=[];
  function add(x){if(x&&typeof x==='object'&&!Array.isArray(x)&&candidates.indexOf(x)<0)candidates.push(x)}
- add(raw);
- add(raw&&raw.info);
- add(raw&&raw.data);
- add(raw&&raw.result);
+ add(raw);add(raw&&raw.info);add(raw&&raw.data);add(raw&&raw.result);
  if(Array.isArray(raw))raw.forEach(add);
  if(raw&&Array.isArray(raw.info))raw.info.forEach(add);
- if(raw&&raw.data&&Array.isArray(raw.data))raw.data.forEach(add);
+ if(raw&&Array.isArray(raw.data))raw.data.forEach(add);
  var ar='',en='';
  candidates.forEach(function(x){
   ar=ar||cinemanaDescriptionText(x.ar_content)||cinemanaDescriptionText(x.arContent)||cinemanaDescriptionText(x.description_ar)||cinemanaDescriptionText(x.ar_description)||cinemanaDescriptionText(x.arSynopsis)||cinemanaDescriptionText(x.overview_ar);
@@ -1229,11 +1226,34 @@ function cinemanaDescriptionObject(raw){
  });
  return {ar:ar||en,en:en||ar};
 }
+function cinemanaDescriptionRequest(nb){
+ var bases=(Array.isArray(CINEMANA_API_FALLBACKS)&&CINEMANA_API_FALLBACKS.length?CINEMANA_API_FALLBACKS:[CINEMANA_API]).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+ var lastError=null;
+ function tryBase(index){
+  if(index>=bases.length)return Promise.reject(lastError||new Error('CINEMANA_DESCRIPTION_EMPTY'));
+  var controller=typeof AbortController!=='undefined'?new AbortController():null;
+  var timer=setTimeout(function(){if(controller)controller.abort()},8500);
+  var options={method:'GET',headers:{Accept:'application/json'}};
+  if(controller)options.signal=controller.signal;
+  return fetch(bases[index]+'allVideoInfo/id/'+encodeURIComponent(nb),options).then(function(r){
+   if(!r.ok)throw new Error('CINEMANA_HTTP_'+r.status);
+   return r.json();
+  }).then(function(raw){
+   var result=cinemanaDescriptionObject(raw);
+   if(!result.ar&&!result.en)throw new Error('CINEMANA_DESCRIPTION_EMPTY');
+   CINEMANA_API=bases[index];
+   return result;
+  }).catch(function(err){
+   lastError=err&&err.name==='AbortError'?new Error('CINEMANA_DESCRIPTION_TIMEOUT'):err;
+   return tryBase(index+1);
+  }).then(function(result){clearTimeout(timer);return result},function(err){clearTimeout(timer);throw err});
+ }
+ return tryBase(0);
+}
 function loadCinemanaDescription(it){
- var nb=String(it&&it.cinemanaNb||''),target=it&&it.id;
- var node=$('#detail-description');
+ var nb=String(it&&it.cinemanaNb||''),target=it&&it.id,node=$('#detail-description');
  if(!/^\\d{1,12}$/.test(nb)){
-  if(node&&dState.id===target)node.textContent=S.lang==='ar'?'الوصف غير متوفر لهذا العنوان في بيانات سينمانا.':'No Cinemana description is linked to this title.';
+  if(node&&dState.id===target)node.textContent=S.lang==='ar'?'لا يوجد رقم هذا العنوان في بيانات سينمانا لجلب وصفه.':'No Cinemana ID is linked to this title.';
   return;
  }
  if(CINEMANA_DETAIL_CACHE[nb]){
@@ -1241,17 +1261,17 @@ function loadCinemanaDescription(it){
   if(node&&dState.id===target)node.textContent=cached[S.lang==='ar'?'ar':'en'];
   return;
  }
- var timeoutId;
- var timeout=new Promise(function(_,reject){timeoutId=setTimeout(function(){reject(new Error('CINEMANA_DESCRIPTION_TIMEOUT'))},10000)});
- Promise.race([cinemanaGet('allVideoInfo/id/'+encodeURIComponent(nb)),timeout]).then(function(raw){
-  clearTimeout(timeoutId);
-  var result=cinemanaDescriptionObject(raw);
-  if(!result.ar&&!result.en)throw new Error('CINEMANA_DESCRIPTION_EMPTY');
+ cinemanaDescriptionRequest(nb).then(function(result){
   CINEMANA_DETAIL_CACHE[nb]=result;it.d=[result.ar,result.en];
   if(dState.id===target){var current=$('#detail-description');if(current)current.textContent=result[S.lang==='ar'?'ar':'en']}
  }).catch(function(err){
-  clearTimeout(timeoutId);console.warn('Cinemana description unavailable',err);
-  if(dState.id===target){var current=$('#detail-description');if(current)current.textContent=S.lang==='ar'?'سينمانا ما رجّعت وصف لهذا العنوان حالياً. جرّب مرة ثانية لاحقاً.':'Cinemana did not return a description for this title. Try again later.'}
+  console.warn('Cinemana description unavailable for '+nb,err);
+  if(dState.id===target){
+   var current=$('#detail-description');
+   var existing=String(it.d[L()]||'').trim();
+   var isSynopsis=existing.length>100&&!/^.{0,100}\\(20\\d{2}\\)/.test(existing);
+   if(current)current.textContent=isSynopsis?existing:(S.lang==='ar'?'سينمانا لم تُرجع وصفاً لهذا العنوان من مصادرها حالياً.':'Cinemana did not return a description for this title from its sources.');
+  }
  });
 }
 function loadSeriesEpisodes(it){var target=dState.id;cinemanaRequest({mode:'episodes',nb:it.cinemanaNb,type:'series'}).then(function(data){if(dState.id!==target)return;dState.episodes=data.episodes||[];if(!dState.episodes.some(function(x){return x.season===dState.season})&&dState.episodes.length){dState.season=Math.min.apply(null,dState.episodes.map(function(x){return x.season}))}var seasons=$('#seasons'),eps=$('#eps');if(seasons)seasons.innerHTML=seasonChips(it);if(eps)eps.innerHTML=epsHTML(it)}).catch(function(){var eps=$('#eps');if(eps)eps.innerHTML='<div class="empty">تعذر تحميل قائمة الحلقات من المصدر.</div>'})}
