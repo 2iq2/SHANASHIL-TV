@@ -1230,12 +1230,9 @@ function cinemanaDescriptionRequest(nb){
  var url='https://oxljuseesglhdotolzcc.supabase.co/functions/v1/cinemana-streams?mode=description&id='+encodeURIComponent(nb);
  var controller=typeof AbortController!=='undefined'?new AbortController():null;
  var timer=setTimeout(function(){if(controller)controller.abort()},20000);
- var headers={Accept:'application/json'};
- if(typeof SHANASHIL_SUPABASE_KEY!=='undefined'&&SHANASHIL_SUPABASE_KEY){
-  headers.apikey=SHANASHIL_SUPABASE_KEY;
-  headers.Authorization='Bearer '+SHANASHIL_SUPABASE_KEY;
- }
- var options={method:'GET',headers:headers};
+ // Public Edge Function: no custom headers are needed. Keeping this request simple
+ // avoids a browser CORS preflight that can prevent the actual GET from being sent.
+ var options={method:'GET'};
  if(controller)options.signal=controller.signal;
  return fetch(url,options).then(function(r){
   if(!r.ok)throw new Error('CINEMANA_PROXY_HTTP_'+r.status);
