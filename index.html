@@ -388,7 +388,7 @@ html[lang="ar"] .foot h4{font-family:var(--f-b);font-size:.84rem}
 .foot-b{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;padding-block:16px 34px;border-top:1px solid var(--line);font-family:var(--f-m);font-size:.72rem;color:var(--mu)}
 @media (max-width:520px){.hd-in{gap:10px}.wm{font-size:.86rem;letter-spacing:.1em}html[lang="ar"] .wm{letter-spacing:.1em!important}.brand{gap:8px;min-width:0}.mark{width:26px;height:26px}.acts{gap:6px}.acts .ibtn{width:36px;height:36px}.acts .ibtn.txt{width:auto;padding-inline:10px}}
 
-.real-art{display:block;overflow:hidden;background:#090d12}.real-art img{width:100%;height:100%;display:block;object-fit:cover}.real-art .pt{z-index:2}.real-player{background:#000;border-radius:14px;overflow:hidden}.real-player video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;background:#000}.real-player-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:var(--mu);font-size:.82rem;flex-wrap:wrap}.real-player-foot .sel{max-width:170px}.subtitle-topbar{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;padding:11px 14px;background:linear-gradient(90deg,rgba(190,55,125,.24),rgba(20,20,28,.96));border-bottom:1px solid rgba(236,115,174,.32);min-height:56px;position:relative;z-index:4}.subtitle-action{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:42px;min-width:124px;padding:9px 16px;border:1px solid rgba(255,130,190,.78);border-radius:11px;background:linear-gradient(135deg,#a83270,#542344);color:#fff!important;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;visibility:visible!important;opacity:1!important;box-shadow:0 3px 14px rgba(190,55,125,.22)}.subtitle-action:disabled{opacity:1;cursor:pointer}.subtitle-select{max-width:190px;min-height:40px;background:#17131a;color:#fff;border:1px solid rgba(236,115,174,.55)}.pl-error{padding:28px 18px;text-align:center;color:var(--mu);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;line-height:1.8}
+.real-art{display:block;overflow:hidden;background:#090d12}.real-art img{width:100%;height:100%;display:block;object-fit:cover}.real-art .pt{z-index:2}.real-player{background:#000;border-radius:14px;overflow:hidden}.real-player video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;background:#000}.real-player-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;color:var(--mu);font-size:.82rem}.real-player-foot .sel{max-width:170px}.pl-error{padding:28px 18px;text-align:center;color:var(--mu);background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:14px;line-height:1.8}
 
 /* Responsive layout correction: mobile-first sizing without changing desktop/tablet structure */
 @media (max-width:820px){
@@ -1058,14 +1058,14 @@ function mountPlayer(box,o,data){
  if(!streams.length){box.innerHTML='<div class="pl-error">ماكو روابط تشغيل متاحة حالياً لهذا العنوان. جرّب حلقة أو جودة ثانية لاحقاً.</div>';return {destroy:function(){box.innerHTML=''},pos:0,total:0}}
  var current=0,stream=streams[0],activeSubtitle=-1,subtitleTrack=null,subtitleBlobUrl=null,subtitleLoadToken=0,mpegtsPlayer=null;
   function playerHTML(){
-   return '<div class="pl real-player"><div class="subtitle-topbar"><button type="button" class="subtitle-action" id="cineSubtitleBtn" aria-label="فتح خيارات الترجمة">CC · الترجمة</button><select class="sel subtitle-select" id="cineSubtitle" aria-label="اختيار الترجمة" hidden><option value="-1">إيقاف الترجمة</option>'+subs.map(function(x,i){var label=x.language==='ar'?'العربية':(x.language==='en'?'English':(x.language||x.name||'ترجمة '+(i+1)));return '<option value="'+i+'">'+escHTML(label)+'</option>'}).join('')+'</select></div><video id="cineVideo" controls playsinline autoplay preload="metadata" poster="'+escHTML(safeMediaURL(o.it&&o.it.poster,true))+'">'+(['ts','m3u8','mpd','flv'].indexOf(stream.container)>-1?'':'<source src="'+escHTML(safeMediaURL(stream.url,false))+'" type="video/mp4">')+'</video><div class="real-player-foot"><span>'+escHTML(stream.quality)+' · '+escHTML(stream.container.toUpperCase())+'</span><select class="sel" id="cineQuality" aria-label="اختيار الجودة">'+streams.map(function(x,i){return '<option value="'+i+'"'+(i===current?' selected':'')+'>'+escHTML(x.quality)+' · '+escHTML(x.container.toUpperCase())+'</option>'}).join('')+'</select></div></div>';
+   return '<div class="pl real-player"><video id="cineVideo" controls playsinline autoplay preload="metadata" poster="'+escHTML(safeMediaURL(o.it&&o.it.poster,true))+'">'+(['ts','m3u8','mpd','flv'].indexOf(stream.container)>-1?'':'<source src="'+escHTML(safeMediaURL(stream.url,false))+'" type="video/mp4">')+'</video><div class="real-player-foot"><span>'+escHTML(stream.quality)+' · '+escHTML(stream.container.toUpperCase())+'</span><select class="sel" id="cineQuality" aria-label="اختيار الجودة">'+streams.map(function(x,i){return '<option value="'+i+'"'+(i===current?' selected':'')+'>'+escHTML(x.quality)+' · '+escHTML(x.container.toUpperCase())+'</option>'}).join('')+'</select><select class="sel" id="cineSubtitle" aria-label="اختيار الترجمة"'+(!subs.length?' disabled':'')+'><option value="-1">الترجمة: إيقاف</option>'+subs.map(function(x,i){var label=x.language==='ar'?'العربية':(x.language==='en'?'English':(x.language||'ترجمة '+(i+1)));return '<option value="'+i+'">'+escHTML(label)+'</option>'}).join('')+'</select></div></div>';
   }
   box.innerHTML=playerHTML();
   var video=$('#cineVideo',box),destroyed=false;
   function destroyTransport(){if(mpegtsPlayer){try{if(mpegtsPlayer.pause)mpegtsPlayer.pause();if(mpegtsPlayer.stopLoad)mpegtsPlayer.stopLoad();if(mpegtsPlayer.unload)mpegtsPlayer.unload();if(mpegtsPlayer.detachMediaElement)mpegtsPlayer.detachMediaElement();if(mpegtsPlayer.reset)mpegtsPlayer.reset();if(mpegtsPlayer.destroy)mpegtsPlayer.destroy()}catch(e){}mpegtsPlayer=null}}
   function showPlayerError(message){var e=$('.pl-error',box);if(!e){e=document.createElement('div');e.className='pl-error';box.appendChild(e)}e.textContent=message}
-  function tryNextStream(message){if(destroyed)return;if(current>=streams.length-1){showPlayerError(message||'تعذر تشغيل جميع مصادر هذه القناة؛ قد تكون الروابط متوقفة أو محجوبة من مزود البث.');return}destroyTransport();current++;stream=streams[current];box.innerHTML=playerHTML();video=$('#cineVideo',box);video.addEventListener('error',function(){if(!destroyed)tryNextStream('تعذر تشغيل المصدر البديل؛ جاري تجربة المصدر التالي…')});var q=$('#cineQuality',box),sub=$('#cineSubtitle',box),sb=$('#cineSubtitleBtn',box);if(q)q.onchange=function(){switchToStream(+this.value)};if(sb)sb.onclick=function(){if(!subs.length){subtitleMessage('ماكو ملفات ترجمة متاحة من مصدر سينمانا لهذه الحلقة.');return}sub.hidden=!sub.hidden;if(!sub.hidden)sub.focus()};if(sub)sub.onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle);sub.hidden=true;if(sb)sb.textContent=activeSubtitle<0?'CC · الترجمة':'CC · '+(subs[activeSubtitle].language==='ar'?'العربية':(subs[activeSubtitle].language==='en'?'English':subs[activeSubtitle].name||'مفعّلة'))};attachTransport();if(activeSubtitle>=0)loadSubtitle(activeSubtitle)}
-  function switchToStream(index){if(!Number.isInteger(index)||index<0||index>=streams.length||index===current)return;destroyTransport();current=index;stream=streams[current];box.innerHTML=playerHTML();video=$('#cineVideo',box);video.addEventListener('error',function(){if(!destroyed)tryNextStream('تعذر تشغيل المصدر المختار؛ جاري تجربة مصدر آخر…')});var q=$('#cineQuality',box),sub=$('#cineSubtitle',box),sb=$('#cineSubtitleBtn',box);if(q)q.onchange=function(){switchToStream(+this.value)};if(sb)sb.onclick=function(){if(!subs.length)return;sub.hidden=!sub.hidden;if(!sub.hidden)sub.focus()};if(sub)sub.onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle);sub.hidden=true;if(sb)sb.textContent=activeSubtitle<0?'CC · الترجمة':'CC · '+(subs[activeSubtitle].language==='ar'?'العربية':(subs[activeSubtitle].language==='en'?'English':subs[activeSubtitle].name||'مفعّلة'))};attachTransport();if(activeSubtitle>=0)loadSubtitle(activeSubtitle)}
+  function tryNextStream(message){if(destroyed)return;if(current>=streams.length-1){showPlayerError(message||'تعذر تشغيل جميع مصادر هذه القناة؛ قد تكون الروابط متوقفة أو محجوبة من مزود البث.');return}destroyTransport();current++;stream=streams[current];box.innerHTML=playerHTML();video=$('#cineVideo',box);video.addEventListener('error',function(){if(!destroyed)tryNextStream('تعذر تشغيل المصدر البديل؛ جاري تجربة المصدر التالي…')});var q=$('#cineQuality',box),sub=$('#cineSubtitle',box);if(q)q.onchange=function(){switchToStream(+this.value)};if(sub)sub.onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle)};attachTransport();if(activeSubtitle>=0)loadSubtitle(activeSubtitle)}
+  function switchToStream(index){if(!Number.isInteger(index)||index<0||index>=streams.length||index===current)return;destroyTransport();current=index;stream=streams[current];box.innerHTML=playerHTML();video=$('#cineVideo',box);video.addEventListener('error',function(){if(!destroyed)tryNextStream('تعذر تشغيل المصدر المختار؛ جاري تجربة مصدر آخر…')});var q=$('#cineQuality',box),sub=$('#cineSubtitle',box);if(q)q.onchange=function(){switchToStream(+this.value)};if(sub)sub.onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle)};attachTransport();if(activeSubtitle>=0)loadSubtitle(activeSubtitle)}
   function attachTransport(){
    if(stream.container==='mpd'){
     if(window.dashjs&&window.dashjs.MediaPlayer){
@@ -1176,13 +1176,7 @@ function mountPlayer(box,o,data){
    }).catch(function(err){if(token===subtitleLoadToken)subtitleMessage('تعذر جلب ترجمة سينمانا من هذا الاتصال: '+(err&&err.message||'خطأ غير معروف'))});
   }
   video.addEventListener('error',function(){if(!destroyed)tryNextStream(video.error&&video.error.code===4?'صيغة المصدر غير مدعومة؛ جاري تجربة مصدر بديل…':'تعذر تشغيل المصدر؛ جاري تجربة مصدر بديل…')});
-  var subtitleButton=$('#cineSubtitleBtn',box),subtitleSelect=$('#cineSubtitle',box);
-  if(subtitleButton)subtitleButton.onclick=function(){
-   if(!subs.length){subtitleMessage('ماكو ملفات ترجمة متاحة من مصدر سينمانا لهذه الحلقة.');return}
-   subtitleSelect.hidden=!subtitleSelect.hidden;
-   if(!subtitleSelect.hidden)subtitleSelect.focus();
-  };
-  if(subtitleSelect)subtitleSelect.onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle);subtitleSelect.hidden=true;if(subtitleButton)subtitleButton.textContent=activeSubtitle<0?'CC · الترجمة':'CC · '+(subs[activeSubtitle].language==='ar'?'العربية':(subs[activeSubtitle].language==='en'?'English':subs[activeSubtitle].name||'مفعّلة'))};
+  $('#cineSubtitle',box).onchange=function(){activeSubtitle=+this.value;loadSubtitle(activeSubtitle)};
   $('#cineQuality',box).onchange=function(){switchToStream(+this.value)};
  return {destroy:function(){destroyed=true;try{video.pause();video.removeAttribute('src');video.load()}catch(e){}if(mpegtsPlayer){try{if(mpegtsPlayer.pause)mpegtsPlayer.pause();if(mpegtsPlayer.stopLoad)mpegtsPlayer.stopLoad();if(mpegtsPlayer.unload)mpegtsPlayer.unload();if(mpegtsPlayer.detachMediaElement)mpegtsPlayer.detachMediaElement();if(mpegtsPlayer.reset)mpegtsPlayer.reset();if(mpegtsPlayer.destroy)mpegtsPlayer.destroy()}catch(e){}mpegtsPlayer=null}box.innerHTML=''},get pos(){return video.currentTime||0},get total(){return video.duration||0}};
 }
@@ -1295,24 +1289,11 @@ function cinemanaRequest(payload){
   var streams=(Array.isArray(videos)?videos:[]).filter(function(x){return cinemanaSafeMedia(x&&x.videoUrl)}).map(function(x){
    return {url:x.videoUrl,quality:String(x.resolution||'Auto'),container:String(x.container||'mp4')};
   }).sort(function(a,b){return (parseInt(b.quality,10)||0)-(parseInt(a.quality,10)||0)});
-  function collectTranslations(value){
-   if(Array.isArray(value))return value;
-   if(!value||typeof value!=='object')return [];
-   var keys=['translations','translationFiles','files','items','info','data','result'];
-   for(var i=0;i<keys.length;i++){var child=value[keys[i]];if(Array.isArray(child))return child;if(child&&typeof child==='object'){var nested=collectTranslations(child);if(nested.length)return nested}}
-   return [];
-  }
-  var translations=collectTranslations(subs);
-  var subtitles=translations.map(function(x){
-   if(!x||typeof x!=='object')return null;
-   var file=String(x.file||x.fileUrl||x.url||x.subtitleUrl||x.path||'');
-   if(!cinemanaSafeMedia(file))return null;
-   var ext=String(x.extention||x.extension||x.format||'').toLowerCase().replace(/^\./,'');
-   if(!ext){try{ext=new URL(file).pathname.split('.').pop().toLowerCase()}catch(e){ext=''}}
-   if(ext!=='vtt'&&ext!=='srt')return null;
-   var proxy='https://oxljuseesglhdotolzcc.supabase.co/functions/v1/cinemana-streams?mode=subtitle&v=7&url='+encodeURIComponent(file);
-   return {url:proxy,sourceUrl:file,extension:ext,language:String(x.type||x.language||x.lang||x.name||'und').toLowerCase(),name:String(x.name||x.language||x.type||'Subtitle')};
-  }).filter(Boolean);
+  var translations=Array.isArray(subs&&subs.translations)?subs.translations:[];
+  var subtitles=translations.filter(function(x){return cinemanaSafeMedia(x&&x.file)&&/^(vtt|srt)$/i.test(String(x.extention||''))}).map(function(x){
+   var proxy='https://oxljuseesglhdotolzcc.supabase.co/functions/v1/cinemana-streams?mode=subtitle&v=7&url='+encodeURIComponent(x.file);
+   return {url:proxy,sourceUrl:x.file,extension:String(x.extention||'vtt').toLowerCase(),language:String(x.type||x.name||'und'),name:String(x.name||x.type||'Subtitle')};
+  });
   return {streams:streams,subtitles:subtitles};
  });
 }
