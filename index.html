@@ -1449,7 +1449,7 @@ function drawerHTML(){
   +'<label class="row-set col"><span>'+t('setDark')+'</span><input type="range" min="0" max="100" value="'+S.dark+'" data-set="dark"></label>'
   +sw('grain',t('setGrain'))+sw('flash',t('setFlash'))+sw('sound',t('setSound'))+sw('calm',t('setCalm'))
   +'<h3>'+t('setData')+'</h3><div class="row-set"><span>'+t('clearProg')+'</span><button class="btn glass sm" data-act="clear" data-v="prog">'+t('clear')+'</button></div><div class="row-set"><span>'+t('clearList')+'</span><button class="btn glass sm" data-act="clear" data-v="list">'+t('clear')+'</button></div><div class="row-set"><span>'+t('resetAll')+'</span><button class="btn glass sm" data-act="clear" data-v="all">'+t('reset')+'</button></div>'
-  +dateGameHTML()
+  +dinoGameHTML()
   +'</div>';
 }
 var dinoRAF=0,dinoLast=0,dinoRunning=false,dinoOver=false,dinoScore=0,dinoBest=0,dinoSpeed=360,dinoPlayer={y:0,vy:0,duck:false},dinoObstacles=[],dinoClouds=[],dinoCanvas=null,dinoCtx=null,dinoW=800,dinoH=300,dinoGround=250,dinoFrame=0,dinoSpawn=0,dinoHold=false;
