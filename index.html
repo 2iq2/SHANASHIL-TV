@@ -449,6 +449,25 @@ html[lang="ar"] .foot h4{font-family:var(--f-b);font-size:.84rem}
   .grid{gap:16px 8px}
   .hero-btns .btn{font-size:.82rem;padding:8px 11px}
 }
+
+/* Owner-only site analytics */
+.analytics-admin{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--s2)}
+.analytics-admin p{margin:0;color:var(--mu);font-size:.84rem}
+.analytics-admin input{width:100%;min-width:0;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:var(--bg);direction:ltr}
+.analytics-results{display:grid;gap:10px}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.analytics-stat{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--s1);min-width:0}
+.analytics-stat b{display:block;font:500 1.25rem var(--f-m);color:var(--ac);overflow-wrap:anywhere}
+.analytics-stat span{display:block;color:var(--mu);font-size:.78rem}
+.analytics-chart{display:grid;gap:7px}
+.analytics-day{display:grid;grid-template-columns:42px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:.72rem;color:var(--mu)}
+.analytics-track{height:7px;background:var(--s3);border-radius:99px;overflow:hidden}
+.analytics-fill{height:100%;background:var(--ac);border-radius:99px;min-width:1px}
+.analytics-pages{display:grid;gap:6px}
+.analytics-page{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;border-bottom:1px solid var(--line);padding:5px 0}
+.analytics-page span:first-child{direction:ltr;overflow-wrap:anywhere;color:var(--mu)}
+.analytics-page b{font-family:var(--f-m);color:var(--tx)}
+
 </style>
 
 <div class="fx fx-flash" aria-hidden="true"></div>
@@ -1424,7 +1443,8 @@ function drawerHTML(){
   +'<h3>'+t('setLook')+'</h3><div class="row-set col"><span>'+t('setAccent')+'</span><div class="swatches">'+['amber','ruby','emerald','cobalt'].map(function(a){return '<button class="swatch" data-act="accent" data-v="'+a+'" aria-pressed="'+(S.accent===a)+'" aria-label="'+a+'"></button>'}).join('')+'</div></div>'
   +'<label class="row-set col"><span>'+t('setDark')+'</span><input type="range" min="0" max="100" value="'+S.dark+'" data-set="dark"></label>'
   +sw('grain',t('setGrain'))+sw('flash',t('setFlash'))+sw('sound',t('setSound'))+sw('calm',t('setCalm'))
-  +'<h3>'+t('setData')+'</h3><div class="row-set"><span>'+t('clearProg')+'</span><button class="btn glass sm" data-act="clear" data-v="prog">'+t('clear')+'</button></div><div class="row-set"><span>'+t('clearList')+'</span><button class="btn glass sm" data-act="clear" data-v="list">'+t('clear')+'</button></div><div class="row-set"><span>'+t('resetAll')+'</span><button class="btn glass sm" data-act="clear" data-v="all">'+t('reset')+'</button></div></div>';
+  +'<h3>'+t('setData')+'</h3><div class="row-set"><span>'+t('clearProg')+'</span><button class="btn glass sm" data-act="clear" data-v="prog">'+t('clear')+'</button></div><div class="row-set"><span>'+t('clearList')+'</span><button class="btn glass sm" data-act="clear" data-v="list">'+t('clear')+'</button></div><div class="row-set"><span>'+t('resetAll')+'</span><button class="btn glass sm" data-act="clear" data-v="all">'+t('reset')+'</button></div>'
+  +'<h3>إحصائيات الموقع</h3><div class="analytics-admin"><p>لوحة خاصة بالمالك. استخدم مفتاح إدارة القنوات نفسه.</p><input id="siteAnalyticsAdminKey" type="password" autocomplete="off" placeholder="مفتاح الإدارة" aria-label="مفتاح الإدارة"><button class="btn glass sm" data-act="site-analytics-load">عرض الإحصائيات</button><div id="siteAnalyticsResults" class="analytics-results" aria-live="polite">أدخل مفتاح الإدارة لعرض الأرقام.</div></div></div>';
 }
 function openDrawer(){var d=$('#drawer');d.innerHTML=drawerHTML();d.hidden=false;$('#scrim').hidden=false;if(stack.indexOf(d)<0){if(!stack.length)lastFocus=document.activeElement;stack.push(d)}lockUpdate();var b=$('.dr-h .ibtn',d);if(b)b.focus()}
 
@@ -1454,7 +1474,7 @@ function route(){
   $$('#nav a,#tabs a').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)});
   if(h!=='live'&&livePlayer){livePlayer.destroy();livePlayer=null}
   if(h!=='home')clearInterval(hTimer);
-  render(h);window.scrollTo(0,0);
+  render(h);trackAnalyticsPage();window.scrollTo(0,0);
 }
 function refreshAdd(id){
   $$('.add[data-id="'+id+'"]').forEach(function(b){var a=inList(id);b.setAttribute('aria-pressed',String(a));b.setAttribute('aria-label',a?t('inList'):t('addList'));b.innerHTML=a?IC.check:IC.plus});
@@ -1485,6 +1505,7 @@ document.addEventListener('click',function(e){
   else if(a==='chmore'){chanLimit+=300;fillChList()}
   else if(a==='search'){openSearch()}
   else if(a==='settings'){openDrawer()}
+  else if(a==='site-analytics-load'){loadSiteAnalytics(el)}
   else if(a==='lang-toggle'){setLang(S.lang==='ar'?'en':'ar')}
   else if(a==='lang'){setLang(el.dataset.v)}
   else if(a==='accent'){S.accent=el.dataset.v;save();applyFX();$$('.swatch').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===S.accent))})}
@@ -1601,6 +1622,71 @@ document.addEventListener('pointermove',function(e){var h=document.documentEleme
 document.addEventListener('pointerdown',function(){if(S.sound)soundOn()},{once:true});
 window.addEventListener('hashchange',route);
 window.addEventListener('scroll',function(){$('#hd').classList.toggle('s',window.scrollY>24)},{passive:true});
+
+
+/* ---------- private site analytics ---------- */
+var analyticsLastPath=null;
+function analyticsVisitorId(){
+  var id='';
+  try{id=localStorage.getItem('shanashil.analyticsVisitor')||''}catch(e){}
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)){
+    if(window.crypto&&crypto.randomUUID)id=crypto.randomUUID();
+    else id='xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+    try{localStorage.setItem('shanashil.analyticsVisitor',id)}catch(e){}
+  }
+  return id;
+}
+function trackAnalyticsPage(){
+  var path=location.hash||'/';
+  if(path===analyticsLastPath)return;
+  analyticsLastPath=path;
+  try{
+    fetch(SHANASHIL_SUPABASE_URL+'/functions/v1/shanashil-analytics',{
+      method:'POST',mode:'cors',credentials:'omit',keepalive:true,
+      headers:{'Content-Type':'application/json','apikey':SHANASHIL_SUPABASE_KEY},
+      body:JSON.stringify({action:'track',visitor_id:analyticsVisitorId(),path:path})
+    }).catch(function(){});
+  }catch(e){}
+}
+function analyticsNumber(v){return Number(v||0).toLocaleString('ar-IQ')}
+function analyticsEscape(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function renderSiteAnalyticsStats(stats){
+  var box=document.getElementById('siteAnalyticsResults');if(!box)return;
+  var cards=[
+    ['إجمالي الزيارات',stats.total_pageviews],
+    ['الزوار الفريدون',stats.unique_visitors],
+    ['زيارات اليوم',stats.today_pageviews],
+    ['زوار اليوم',stats.today_visitors],
+    ['آخر 7 أيام',stats.last7_pageviews],
+    ['آخر 30 يوماً',stats.last30_pageviews],
+    ['متواجدون الآن (آخر 5 دقائق)',stats.active_visitors_5m]
+  ];
+  var html='<div class="analytics-grid">'+cards.map(function(c){return '<div class="analytics-stat"><b>'+analyticsNumber(c[1])+'</b><span>'+c[0]+'</span></div>'}).join('')+'</div>';
+  var daily=Array.isArray(stats.daily)?stats.daily.slice(-14):[];
+  var max=1;daily.forEach(function(d){max=Math.max(max,Number(d.views)||0)});
+  html+='<div><b style="font-size:.88rem">الزيارات اليومية — آخر 14 يوماً</b><div class="analytics-chart" style="margin-top:8px">'+daily.map(function(d){return '<div class="analytics-day"><span>'+analyticsEscape(String(d.day||'').slice(5))+'</span><div class="analytics-track"><div class="analytics-fill" style="width:'+Math.max(0,Math.min(100,(Number(d.views)||0)/max*100))+'%"></div></div><b>'+analyticsNumber(d.views)+'</b></div>'}).join('')+'</div></div>';
+  var pages=Array.isArray(stats.top_pages)?stats.top_pages:[];
+  if(pages.length)html+='<div><b style="font-size:.88rem">أكثر الصفحات زيارة — آخر 30 يوماً</b><div class="analytics-pages" style="margin-top:6px">'+pages.map(function(p){return '<div class="analytics-page"><span>'+analyticsEscape(p.path)+'</span><b>'+analyticsNumber(p.views)+'</b></div>'}).join('')+'</div></div>';
+  box.innerHTML=html;
+}
+async function loadSiteAnalytics(button){
+  var key=document.getElementById('siteAnalyticsAdminKey');
+  var box=document.getElementById('siteAnalyticsResults');
+  if(!key||!key.value.trim()){if(box)box.textContent='أدخل مفتاح الإدارة أولاً.';return}
+  button.disabled=true;button.textContent='جارٍ تحميل الإحصائيات…';
+  if(box)box.textContent='جارٍ جلب الأرقام من قاعدة البيانات…';
+  try{
+    var res=await fetch(SHANASHIL_SUPABASE_URL+'/functions/v1/shanashil-analytics',{
+      method:'POST',mode:'cors',credentials:'omit',
+      headers:{'Content-Type':'application/json','apikey':SHANASHIL_SUPABASE_KEY},
+      body:JSON.stringify({action:'stats',admin_key:key.value.trim()})
+    });
+    var data=await res.json().catch(function(){return {}});
+    if(!res.ok)throw new Error(data.error||'تعذر تحميل الإحصائيات ('+res.status+')');
+    renderSiteAnalyticsStats(data.stats||{});
+  }catch(err){if(box)box.textContent=err&&err.message?err.message:'تعذر الاتصال بخدمة الإحصائيات.'}
+  finally{button.disabled=false;button.textContent='عرض الإحصائيات'}
+}
 
 /* ---------- init ---------- */
 applyFX();applyLang();route();
